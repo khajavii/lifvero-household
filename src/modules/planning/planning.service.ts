@@ -428,9 +428,15 @@ export class PlanningService {
   }
 
   /**
-   * Lists all active system categories and custom categories for the user's household.
+   * Lists all active system categories and, for authenticated users, custom household categories.
+   *
+   * @param userId - Optional authenticated user ID.
+   * @returns Ordered array of accessible categories.
    */
-  async listCategories(userId: string): Promise<PlanningCategory[]> {
+  async listCategories(userId?: string): Promise<PlanningCategory[]> {
+    if (!userId) {
+      return this.categories.listAvailable(null);
+    }
     const householdId = await this.resolveHouseholdId(userId);
     return this.categories.listAvailable(householdId);
   }

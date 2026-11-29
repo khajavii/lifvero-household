@@ -4,13 +4,16 @@ import {
   Delete,
   Get,
   HttpStatus,
+  Injectable,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -21,6 +24,7 @@ import {
 } from '@nestjs/swagger';
 import { ResponseHelper } from '../../common/helpers/response.helper';
 import { messages } from '../../messages';
+import type { JwtAuthenticatedRequest } from '../auth/interfaces/jwt-principal.interface';
 import { JwtAuthGuard } from '../auth/strategy/jwt/jwt-auth.guard';
 import {
   CurrentAccountId,
@@ -50,8 +54,53 @@ import {
 import { PlanningService } from './planning.service';
 
 /**
+ * Optional JWT guard that populates `request.user` when a valid token is present,
+ * and allows unauthenticated requests to proceed with `request.user = undefined`.
+ */
+@Injectable()
+export class OptionalJwtAuthGuard extends AuthGuard('jwt') {
+  handleRequest<TUser>(_error: unknown, user: TUser | false | null): TUser | null {
+    return user || null;
+  }
+}
+
+/**
+ * Exposes public Life Planning catalog endpoints (such as activity categories)
+ * that work both without authentication (returning system defaults) and with
+ * authentication (including household custom categories).
+ */
+@ApiTags(messages.planning.PLANNING_TAG)
+@Controller('planning')
+export class PlanningCatalogController {
+  constructor(private readonly planning: PlanningService) {}
+
+  /**
+   * Lists active system categories (public) and household custom categories (when authenticated).
+   */
+  @Get('categories')
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiOperation({
+    summary: messages.planning.LIST_CATEGORIES,
+    description: messages.planning.LIST_CATEGORIES_DESCRIPTION,
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: messages.planning.CATEGORIES_RETRIEVED,
+    type: [ActivityCategoryDto],
+  })
+  async listCategories(@Req() req: Partial<JwtAuthenticatedRequest>) {
+    const userId =
+      req.user?.sessionType === 'account' ? req.user.userId : undefined;
+    return ResponseHelper.success(
+      await this.planning.listCategories(userId),
+      messages.planning.CATEGORIES_RETRIEVED,
+    );
+  }
+}
+
+/**
  * Exposes authenticated Life Planning endpoints for activities, dashboard statistics,
- * categories, recurring series, and activity reminders.
+ * custom categories, recurring series, and activity reminders.
  */
 @ApiTags(messages.planning.PLANNING_TAG)
 @ApiBearerAuth()
@@ -252,26 +301,6 @@ export class PlanningController {
     return ResponseHelper.success(
       await this.planning.summary(userId, query.timezone),
       messages.planning.SUMMARY_RETRIEVED,
-    );
-  }
-
-  /**
-   * Lists active system and household-specific activity categories.
-   */
-  @Get('categories')
-  @ApiOperation({
-    summary: messages.planning.LIST_CATEGORIES,
-    description: messages.planning.LIST_CATEGORIES_DESCRIPTION,
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: messages.planning.CATEGORIES_RETRIEVED,
-    type: [ActivityCategoryDto],
-  })
-  async listCategories(@CurrentAccountId() userId: string) {
-    return ResponseHelper.success(
-      await this.planning.listCategories(userId),
-      messages.planning.CATEGORIES_RETRIEVED,
     );
   }
 

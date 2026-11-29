@@ -26,17 +26,27 @@ export class PostgresPlanningCategoryRepository implements PlanningCategoryRepos
   ) {}
 
   /**
-   * Lists all active system categories and custom categories belonging to the household.
+   * Lists all active system categories and, when a household ID is supplied,
+   * custom categories belonging to that household.
    *
-   * @param householdId - Owning household UUID.
+   * @param householdId - Optional owning household UUID.
    * @returns Ordered array of accessible categories.
    */
-  async listAvailable(householdId: string): Promise<PlanningCategory[]> {
-    return this.db
+  async listAvailable(householdId?: string | null): Promise<PlanningCategory[]> {
+    const qb = this.db
       .getRepository(ActivityCategoryEntity)
       .createQueryBuilder('c')
-      .where('(c.household_id IS NULL OR c.household_id = :householdId)', { householdId })
-      .andWhere('c.is_active = TRUE')
+      .where('c.is_active = TRUE');
+
+    if (householdId) {
+      qb.andWhere('(c.household_id IS NULL OR c.household_id = :householdId)', {
+        householdId,
+      });
+    } else {
+      qb.andWhere('c.household_id IS NULL');
+    }
+
+    return qb
       .orderBy('CASE WHEN c.household_id IS NULL THEN 0 ELSE 1 END', 'ASC')
       .addOrderBy('c.sort_order', 'ASC')
       .addOrderBy('c.name', 'ASC')
