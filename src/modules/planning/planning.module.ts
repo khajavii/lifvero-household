@@ -8,7 +8,10 @@ import { ActivityCategoryEntity } from './entities/activity-category.entity';
 import { ActivityReminderEntity } from './entities/activity-reminder.entity';
 import { ActivitySeriesEntity } from './entities/activity-series.entity';
 import { ActivityEntity } from './entities/activity.entity';
-import { PlanningController } from './planning.controller';
+import {
+  PlanningCatalogController,
+  PlanningController,
+} from './planning.controller';
 import { PlanningService } from './planning.service';
 import {
   PlanningActivityRepository,
@@ -37,7 +40,7 @@ import { PostgresPlanningSeriesRepository } from './repositories/postgres-planni
     AuthModule,
     HouseholdsModule,
   ],
-  controllers: [PlanningController],
+  controllers: [PlanningCatalogController, PlanningController],
   providers: [
     PlanningService,
     {

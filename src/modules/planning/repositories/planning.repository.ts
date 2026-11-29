@@ -269,7 +269,7 @@ export abstract class PlanningActivityRepository {
  * Contract for system and household activity category persistence.
  */
 export abstract class PlanningCategoryRepository {
-  abstract listAvailable(householdId: string): Promise<PlanningCategory[]>;
+  abstract listAvailable(householdId?: string | null): Promise<PlanningCategory[]>;
 
   abstract findAccessibleById(
     householdId: string,
