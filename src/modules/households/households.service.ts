@@ -67,4 +67,22 @@ export class HouseholdsService {
             manager,
         );
     }
+
+    /**
+     * Resolves the ID of a household where the user is a member (or creates a default owned one).
+     *
+     * @param userId - The ID of the user.
+     * @param manager - The entity manager associated with the current transaction.
+     * @returns A promise that resolves to the household ID.
+     */
+    resolveMemberHouseholdId(
+        userId: string,
+        manager: EntityManager,
+    ): Promise<string> {
+        return this.repository.findOrCreateMemberHouseholdId(
+            userId,
+            this.config.defaultName,
+            manager,
+        );
+    }
 }
