@@ -7,6 +7,7 @@ import {
 
 import { AuthModule } from './modules/auth/auth.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
+import { PlanningModule } from './modules/planning/planning.module';
 import { createDatabaseOptions } from './config/database-options';
 
 @Module({
@@ -56,6 +57,7 @@ import { createDatabaseOptions } from './config/database-options';
 
     AuthModule,
     InventoryModule,
+    PlanningModule,
   ],
 })
 export class AppModule {}
