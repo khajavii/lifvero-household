@@ -51,4 +51,18 @@ export abstract class HouseholdsRepository {
         defaultName: string,
         manager: EntityManager,
     ): Promise<string>;
+
+    /**
+     * Finds the user's earliest household membership (owner or member) or creates an owned household if none exists.
+     *
+     * @param userId - The ID of the user.
+     * @param defaultName - The name assigned to a newly created household.
+     * @param manager - The entity manager associated with the current transaction.
+     * @returns A promise that resolves to the ID of the household.
+     */
+    abstract findOrCreateMemberHouseholdId(
+        userId: string,
+        defaultName: string,
+        manager: EntityManager,
+    ): Promise<string>;
 }

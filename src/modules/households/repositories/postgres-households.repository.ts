@@ -165,4 +165,47 @@ export class PostgresHouseholdsRepository extends HouseholdsRepository {
 
         return household.id;
     }
+
+    /**
+     * Finds the user's earliest household membership (owner or member) or creates an owned household if none exists.
+     *
+     * @param userId - The ID of the user.
+     * @param defaultName - The name assigned to a newly created household.
+     * @param manager - The entity manager associated with the active database transaction.
+     * @returns A promise that resolves to the household ID.
+     */
+    async findOrCreateMemberHouseholdId(
+        userId: string,
+        defaultName: string,
+        manager: EntityManager,
+    ): Promise<string> {
+        await manager.query(
+            'SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))',
+            [userId],
+        );
+
+        const membership = await manager
+            .getRepository(HouseholdMemberEntity)
+            .createQueryBuilder('m')
+            .innerJoin(HouseholdEntity, 'h', 'h.id = m.householdId')
+            .select('h.id', 'id')
+            .where('m.userId = :userId', { userId })
+            .orderBy("CASE WHEN m.role = 'owner' THEN 0 ELSE 1 END", 'ASC')
+            .addOrderBy('h.createdAt', 'ASC')
+            .addOrderBy('h.id', 'ASC')
+            .setLock('pessimistic_read')
+            .getRawOne<{ id: string }>();
+
+        if (membership?.id) {
+            return membership.id;
+        }
+
+        const household = await this.createWithOwner(
+            defaultName,
+            userId,
+            manager,
+        );
+
+        return household.id;
+    }
 }

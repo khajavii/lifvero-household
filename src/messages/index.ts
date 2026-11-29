@@ -4,6 +4,7 @@ import { AuthMessages as EnAuthMessages } from './en/auth';
 import { DatabaseMessages as EnDatabaseMessages } from './en/database';
 import { HouseholdsMessages as EnHouseholdsMessages } from './en/households';
 import { TransactionMessages as EnTransactionMessages } from './en/transaction';
+import { PlanningMessages as EnPlanningMessages } from './en/planning';
 
 /**
  * Defines all supported application languages.
@@ -14,7 +15,8 @@ export const Messages = {
         auth: EnAuthMessages,
         database: EnDatabaseMessages,
         households: EnHouseholdsMessages,
-        transaction: EnTransactionMessages
+        transaction: EnTransactionMessages,
+        planning: EnPlanningMessages,
     },
 } as const;
 
